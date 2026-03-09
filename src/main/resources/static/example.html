@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>웹소켓 텍스트 통신 테스트</title>
+</head>
+<body>
+<!--
+status의 innerHtml 바꿔서 연결/끊김 메시지 출력
+-->
+<p>서버 상태: <b id="status" style="color: red;">연결 안 됨</b></p>
+
+<!--
+버튼 누르면 sendMessage() 실행 (밑에 있음)
+ -->
+<input type="text" id="myMessage" placeholder="서버에 보낼 말을 입력하세요" size="30">
+<button onclick="sendMessage()">서버로 전송</button>
+
+<hr>
+
+<!--
+챗박스의 innerHtml 바꿔서 서버로부터 받은 메시지 출력
+-->
+<h3>서버에서 온 답장:</h3>
+<div id="chatBox" style="border: 1px solid black; padding: 10px; height: 150px; background-color: #f9f9f9;">
+</div>
+
+<script>
+    //자바스크립트 시작
+    //웹소켓 연결
+    const socket = new WebSocket("ws://localhost:8080/my-websocket");
+
+    // 연결되었을때 함수실행
+    socket.onopen = function() {
+        document.getElementById("status").innerText = "연결 완료";
+        document.getElementById("status").style.color = "blue";
+    };
+
+    // 서버로부터 답장왔을때 함수실행, event를 받음
+    socket.onmessage = function(event) {
+        const chatBox = document.getElementById("chatBox");
+
+        // event.data = session.sendMessage(reply) 로 받은것
+        chatBox.innerHTML += "<p> 서버: " + event.data + "</p>";
+    };
+
+    // 연결 끊어졌을때
+    socket.onclose = function() {
+        document.getElementById("status").innerText = "연결 끊어짐";
+        document.getElementById("status").style.color = "red";
+    };
+
+    //메시지 보내고 내가보낸 메시지 출력
+    function sendMessage() {
+
+        const textInput = document.getElementById("myMessage").value;
+
+        socket.send(textInput);
+
+        const chatBox = document.getElementById("chatBox");
+        chatBox.innerHTML += "<p style='color: green;'>나: " + textInput + "</p>";
+
+        document.getElementById("myMessage").value = "";
+    }
+
+</script>
+</body>
+</html>
